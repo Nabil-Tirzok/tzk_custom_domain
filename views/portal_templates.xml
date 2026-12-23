@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Replaces the content of the portal page "Domain & URL", whatever version
+         of it the database has (module file or the live in-place edit). -->
+    <template id="portal_domain_url_page" inherit_id="tzk_oneclick_portal.portal_domain_url" priority="90">
+        <xpath expr="//div[@id='page-domains']" position="replace">
+            <div id="page-domains" class="page">
+                <div class="page-title">Domain &amp; URL</div>
+                <div class="page-sub">Use your own domain for your system.</div>
+                <div class="card">
+                    <div class="card-title"><span class="material-symbols-outlined">language</span> Your packages</div>
+                    <div id="tzk-dom-list">Loading...</div>
+                </div>
+                <!-- The customer panel page does not load the website asset bundles,
+                     so the script is loaded directly. -->
+                <script type="text/javascript" src="/tzk_custom_domain/static/src/js/domain_url.js?v=3"/>
+            </div>
+        </xpath>
+    </template>
+</odoo>

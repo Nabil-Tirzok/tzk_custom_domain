@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_saas_custom_domain_admin,saas.custom.domain admin,model_saas_custom_domain,base.group_system,1,1,1,1

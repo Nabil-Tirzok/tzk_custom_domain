@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_custom_domain_tree" model="ir.ui.view">
+        <field name="name">saas.custom.domain.tree</field>
+        <field name="model">saas.custom.domain</field>
+        <field name="arch" type="xml">
+            <tree decoration-info="state == 'pending'" decoration-warning="state in ('approved', 'configuring', 'removing')"
+                  decoration-success="state == 'active'" decoration-danger="state == 'failed'"
+                  decoration-muted="state in ('rejected', 'cancelled')">
+                <field name="create_date" string="Requested"/>
+                <field name="domain"/>
+                <field name="workspace"/>
+                <field name="client_id"/>
+                <field name="dns_ok"/>
+                <field name="state"/>
+            </tree>
+        </field>
+    </record>
+
+    <record id="view_custom_domain_form" model="ir.ui.view">
+        <field name="name">saas.custom.domain.form</field>
+        <field name="model">saas.custom.domain</field>
+        <field name="arch" type="xml">
+            <form string="Domain Request">
+                <header>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary"
+                            attrs="{'invisible': [('state', '!=', 'pending')]}"/>
+                    <button name="action_check_dns" string="Check DNS" type="object"
+                            attrs="{'invisible': [('state', 'not in', ('pending', 'approved', 'failed'))]}"/>
+                    <button name="action_retry" string="Retry" type="object" class="btn-primary"
+                            attrs="{'invisible': [('state', '!=', 'failed')]}"/>
+                    <button name="action_reject" string="Reject" type="object"
+                            attrs="{'invisible': [('state', 'not in', ('pending', 'approved', 'failed'))]}"
+                            confirm="Reject this request? The customer is emailed, with the note if you wrote one."/>
+                    <button name="action_remove" string="Remove domain" type="object"
+                            attrs="{'invisible': [('state', '!=', 'active')]}"
+                            confirm="Take this domain off the server? The system stays reachable on its subdomain."/>
+                    <field name="state" widget="statusbar" statusbar_visible="pending,approved,configuring,active"/>
+                </header>
+                <sheet>
+                    <div class="oe_title"><h1><field name="domain"/></h1></div>
+                    <div class="alert alert-danger" role="alert" attrs="{'invisible': [('error_message', '=', False)]}">
+                        <field name="error_message"/>
+                    </div>
+                    <group>
+                        <group string="Package">
+                            <field name="client_id"/>
+                            <field name="service_id"/>
+                            <field name="workspace"/>
+                            <field name="sub_url" widget="url"/>
+                            <field name="server_id"/>
+                            <field name="email"/>
+                        </group>
+                        <group string="DNS">
+                            <field name="expected_ip"/>
+                            <field name="dns_ips"/>
+                            <field name="dns_ok"/>
+                            <field name="dns_checked_at"/>
+                            <field name="pilot_sent_at"/>
+                            <field name="activated_at"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="note" placeholder="Reason shown to the customer if you reject"/>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_custom_domain_search" model="ir.ui.view">
+        <field name="name">saas.custom.domain.search</field>
+        <field name="model">saas.custom.domain</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="domain"/>
+                <field name="client_id"/>
+                <field name="workspace"/>
+                <filter name="todo" string="Needs attention" domain="[('state', 'in', ('pending', 'failed'))]"/>
+                <filter name="open" string="Open" domain="[('state', 'not in', ('rejected', 'cancelled'))]"/>
+                <separator/>
+                <filter name="active_domains" string="Active" domain="[('state', '=', 'active')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="by_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_custom_domain" model="ir.actions.act_window">
+        <field name="name">Domain Requests</field>
+        <field name="res_model">saas.custom.domain</field>
+        <field name="view_mode">tree,form</field>
+        <field name="context">{'search_default_open': 1}</field>
+    </record>
+
+    <menuitem id="menu_custom_domain" name="Domain Requests"
+              parent="tzk_oneclick_portal.menu_saas_operations"
+              action="action_custom_domain" sequence="40"/>
+</odoo>
